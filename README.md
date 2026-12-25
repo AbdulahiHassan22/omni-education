@@ -64,6 +64,22 @@ The application uses Django ORM with the PostgreSQL driver `psycopg`. A VPS can 
 
 Before public VPS deployment, configure firewall rules, HTTPS (for example, Certbot/Let's Encrypt), backups, secure secret management, Django `SECURE_*` settings, and a production email service. No public deployment URL is provided by this workspace.
 
+## Shared Ubuntu EC2 deployment
+
+For Ubuntu 24.04, clone this repository as a regular sudo-enabled user and run:
+
+```bash
+git clone https://github.com/AbdulahiHassan22/omni-education.git
+cd omni-education
+APP1_HOST=YOUR_EC2_PUBLIC_IP bash deploy.sh
+```
+
+Replace `YOUR_EC2_PUBLIC_IP` with the instance's actual IP (or a hostname). The script uses the committed frontend build; it does not install Node.js or build on the server. It installs the required system packages, creates a 1.5 GiB `/swapfile` if absent, and configures PostgreSQL `db1`/`appuser`, the `app1` systemd service on `127.0.0.1:9001`, and an Nginx site on port `8001`. It does not change other Nginx sites or database users. It stops if those app-specific names or ports are already in use, or if an unmanaged `.env` exists.
+
+The script generates persistent secrets in the project's `.env` (mode 600); back it up securely with the database and `private_admissions/` and `/var/www/app1/media/`. Re-run the same command after pulling updates, with the same `APP1_HOST`. Do not delete `.env` or reset an existing shared PostgreSQL role. Create an initial administrator separately with `.venv/bin/python manage.py createsuperuser`; demo accounts are not created by deployment.
+
+Allow TCP port 8001 in the EC2 security group and any host firewall. **Port 8001 is HTTP only:** do not use real credentials or student data until a trusted HTTPS reverse proxy and appropriate Django secure settings are configured. Restrict HTTP access to trusted sources in the meantime. Check `sudo systemctl status app1` and `sudo journalctl -u app1` if deployment fails. The script does not configure AWS networking, HTTPS, backups, or other applications.
+
 ## Tests
 
 `python manage.py test core` (with PostgreSQL available). For isolated local tests, run `$env:DJANGO_TEST_SQLITE="1"; python manage.py test core` to opt into SQLite; this setting is for tests only, not for running the application.

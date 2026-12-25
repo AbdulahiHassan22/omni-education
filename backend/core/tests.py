@@ -1,10 +1,15 @@
+import os
+import runpy
 from datetime import date, time
 from decimal import Decimal
+from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
+from config import settings as project_settings
 from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from rest_framework.test import APIClient
 
 from .models import (
@@ -22,6 +27,20 @@ from .models import (
     TenantDomain,
     User,
 )
+
+
+class DeploymentSettingsTests(SimpleTestCase):
+    def test_static_and_media_roots_can_be_configured(self):
+        with TemporaryDirectory() as directory:
+            static_root = Path(directory) / "static"
+            media_root = Path(directory) / "media"
+            with patch.dict(os.environ, {
+                "DJANGO_STATIC_ROOT": str(static_root),
+                "DJANGO_MEDIA_ROOT": str(media_root),
+            }):
+                settings = runpy.run_path(project_settings.__file__)
+        self.assertEqual(settings["STATIC_ROOT"], static_root)
+        self.assertEqual(settings["MEDIA_ROOT"], media_root)
 
 
 class UniversityAdmissionTests(TestCase):

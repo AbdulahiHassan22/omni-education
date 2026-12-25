@@ -8,5 +8,5 @@ staticfiles/
 media/
 private_admissions/
 frontend/node_modules/
-frontend/dist/
 frontend/.env.local
+.venv/
