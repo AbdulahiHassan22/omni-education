@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.sqlite3
+staticfiles/
+media/
+private_admissions/
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
